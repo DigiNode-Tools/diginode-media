@@ -105,6 +105,12 @@ for y in range(r0, r1):
                 if "u" in arms: draw.line([cx + off, py, cx + off, cy], fill=fg, width=w)
                 if "d" in arms: draw.line([cx + off, cy, cx + off, py + ch], fill=fg, width=w)
             continue
+        # Lower block elements (▁▂▃▄▅▆▇█, e.g. the Dashboard's CPU height blocks): drawn as a bar of the right height,
+        # standing on the bottom of the cell, as a terminal draws them (the font's glyphs don't line up like that)
+        if c.data and "\u2581" <= c.data[0] <= "\u2588":
+            eighths = ord(c.data[0]) - 0x2580
+            draw.rectangle([px + 2, py + ch - round(ch * eighths / 8), px + cw - 2, py + ch - 1], fill=fg)
+            continue
         if c.data.strip():
             boxchar = "\u2500" <= c.data[0] <= "\u259f"
             draw.text((px, py + 2), c.data, font=bold_font if c.bold and not boxchar else font, fill=fg)
